@@ -6,6 +6,7 @@ export class Building extends Entity {
   constructor(spawn, config) {
     super();
     this.typeId = "shop";
+    this.label = "مغازه";
     this.maxHealth = 1;
     this.health = 1;
     this.solid = true;
@@ -19,6 +20,7 @@ export class Building extends Entity {
   reset(spawn, config) {
     const type = getBuildingType(spawn.type);
     this.typeId = type.id;
+    this.label = spawn.label || type.name;
     this.x = spawn.x;
     this.y = spawn.y;
     this.w = spawn.w;

@@ -6,7 +6,7 @@
 export const weapons = {
   pistol: {
     id: "pistol",
-    name: "Sidearm",
+    name: "کلت",
     speed: 680,
     damage: 16,
     cooldown: 0.2,

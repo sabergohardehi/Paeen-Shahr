@@ -23,9 +23,9 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --font-body: Georgia, "Iowan Old Style", Palatino, serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-display: "Vazirmatn", Tahoma, sans-serif;
+  --font-body: "Vazirmatn", Tahoma, sans-serif;
+  --font-mono: "Vazirmatn", Tahoma, sans-serif;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-xl: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
@@ -50,6 +50,7 @@ body {
   min-height: 100%;
   background: var(--bg);
   color: var(--fg);
+  font-family: var(--font-body);
 }
 
 button {
@@ -60,9 +61,9 @@ button {
   border-radius: var(--radius-sm);
   min-height: 44px;
   padding: 0 var(--space-4);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-sm);
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 button:not(:disabled),
@@ -87,6 +88,8 @@ button:focus-visible {
   overflow: hidden;
   background: var(--bg);
   color: var(--fg);
+  direction: rtl;
+  font-family: var(--font-body);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -135,6 +138,44 @@ button:focus-visible {
   gap: var(--space-3);
 }
 
+.lt-upgrades {
+  pointer-events: auto;
+  display: flex;
+  flex: 1 0 100%;
+  gap: var(--space-2);
+}
+
+.lt-root[data-phase="ready"] .lt-upgrades {
+  display: none;
+}
+
+.lt-upgrades button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 6px 8px;
+  text-align: start;
+  background: color-mix(in oklab, var(--bg) 72%, transparent);
+}
+
+.lt-up-name {
+  font-weight: 600;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.lt-up-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--fg-subtle);
+  font-size: 0.68rem;
+  line-height: 1.3;
+}
+
 .lt-kicker,
 .lt-label,
 .lt-name,
@@ -148,10 +189,10 @@ button:focus-visible {
 }
 
 .lt-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--fg-subtle);
 }
 
@@ -171,10 +212,10 @@ button:focus-visible {
 }
 
 .lt-label {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--fg-subtle);
 }
 
@@ -205,13 +246,14 @@ button:focus-visible {
 
 .lt-hint {
   position: absolute;
-  left: var(--space-4);
+  inset-inline-start: var(--space-4);
   bottom: max(var(--space-4), env(safe-area-inset-bottom));
   z-index: 2;
   max-width: min(36rem, calc(100% - 2rem));
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  letter-spacing: 0;
   color: var(--fg-muted);
   pointer-events: none;
 }
@@ -296,7 +338,7 @@ button:focus-visible {
   gap: var(--space-4);
   padding-top: var(--space-2);
   border-top: 1px solid var(--border);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-sm);
 }
 
@@ -311,6 +353,7 @@ button:focus-visible {
   right: 0;
   bottom: 0;
   z-index: 2;
+  direction: ltr;
   justify-content: space-between;
   padding: var(--space-3) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
   pointer-events: none;
@@ -363,10 +406,10 @@ button:focus-visible {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--fg-subtle);
   pointer-events: none;
 }

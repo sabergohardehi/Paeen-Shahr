@@ -1,6 +1,8 @@
 // @ts-nocheck
 import { gameConfig } from "../config/gameConfig.js";
 import { getWeapon } from "../config/weaponConfig.js";
+import { resolveLoadout, tryBuy } from "../config/upgradeConfig.js";
+import { readProgress, writeProgress } from "../progress/cookieProgress.js";
 import { GameLoop } from "./GameLoop.js";
 import { GameState, Phase } from "./GameState.js";
 import { InputManager } from "./InputManager.js";
@@ -40,6 +42,11 @@ export class Game {
     this.hud.onTogglePause(() => this.togglePause());
     this.hud.onResume(() => this.resume());
     this.hud.onRestart(() => this.restart());
+    this.hud.onUpgrade((id) => this.buyUpgrade(id));
+    this.progress = readProgress();
+    this.loadout = {};
+    this.world.player.scrap = this.progress.scrap;
+    this.refreshLoadout();
   }
 
   start() {
@@ -49,7 +56,7 @@ export class Game {
     this.resize();
     this.snapCamera();
     this.hud.setPhase(this.state.phase);
-    this.hud.sync(this.world.player);
+    this.hud.sync(this.world.player, this.progress);
     this.installProbe();
     this.loop.start();
   }
@@ -207,6 +214,7 @@ export class Game {
   restart() {
     this.sfx.unlock();
     this.world.reset();
+    this.world.player.scrap = this.progress.scrap;
     this.shake = 0;
     this.hitStop = 0;
     this.input.clearTransient();
@@ -216,8 +224,28 @@ export class Game {
     this.state.play();
     this.snapCamera();
     this.hud.setPhase(this.state.phase);
-    this.hud.sync(this.world.player);
+    this.hud.sync(this.world.player, this.progress);
     this.root.focus();
+  }
+
+  refreshLoadout() {
+    resolveLoadout(getWeapon(this.world.player.weaponId), this.progress, this.loadout);
+  }
+
+  buyUpgrade(id) {
+    if (!tryBuy(this.progress, id)) return;
+    this.world.player.scrap = this.progress.scrap;
+    this.refreshLoadout();
+    writeProgress(this.progress);
+    this.sfx.unlock();
+    this.sfx.pickup();
+    this.hud.sync(this.world.player, this.progress);
+  }
+
+  rememberScrap() {
+    if (this.progress.scrap === this.world.player.scrap) return;
+    this.progress.scrap = this.world.player.scrap;
+    writeProgress(this.progress);
   }
 
   update(dt) {
@@ -261,7 +289,7 @@ export class Game {
       if (dx * dx + dy * dy > 36) player.aim = Math.atan2(dy, dx);
     }
 
-    const weapon = getWeapon(player.weaponId);
+    const weapon = this.loadout;
     if (updateCombat(dt, player, this.world, actions.fire, weapon)) this.sfx.fire();
 
     const projectiles = this.world.projectiles;
@@ -292,6 +320,7 @@ export class Game {
 
     if (updateResources(player, this.world.resources, this.config.player.pickupReach)) {
       this.sfx.pickup();
+      this.rememberScrap();
     }
 
     const look = this.config.camera.lookahead;
@@ -306,7 +335,7 @@ export class Game {
       this.config.camera.stiffness,
     );
 
-    this.hud.sync(player);
+    this.hud.sync(player, this.progress);
   }
 
   decayShake(dt) {

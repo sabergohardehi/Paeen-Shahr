@@ -17,12 +17,12 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Lowtown</title>
-  <meta name="description" content="Lowtown is a top-down block district. Walk the streets, aim, and bring buildings down for scrap.">
+  <title>پایین‌شهر</title>
+  <meta name="description" content="پایین‌شهر محله‌ای از نمای بالا است. در خیابان‌ها راه برو، نشانه بگیر و ساختمان‌ها را برای قراضه خراب کن.">
   <meta name="theme-color" content="#121418">
   <link rel="stylesheet" href="<?= $base ?>/assets/css/game.css">
 </head>

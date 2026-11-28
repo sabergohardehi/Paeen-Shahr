@@ -23,7 +23,7 @@ export const gameConfig = {
     plaza: ["2,2", "3,1", "3,2"],
   },
   pools: {
-    projectiles: 40,
+    projectiles: 64,
     resources: 96,
   },
   shake: {

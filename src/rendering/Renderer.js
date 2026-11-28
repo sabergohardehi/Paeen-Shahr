@@ -18,7 +18,13 @@ const COLORS = {
   barBack: "#1a1c20",
   barFill: "#c4b8a4",
   fence: "#2a2e35",
+  ink: "#f3eee6",
+  inkDim: "#c9c1b6",
+  plaque: "#1a1c20",
+  plaqueEdge: "#d9d3c8",
 };
+
+const FONT = "Vazirmatn, Tahoma, sans-serif";
 
 export class Renderer {
   constructor(canvas) {
@@ -32,6 +38,9 @@ export class Renderer {
     this.dpr = 1;
     this.tri = [0, 0, 0, 0, 0, 0];
     this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.ctx.lang = "fa";
+    this.ctx.direction = "rtl";
+    if (document.fonts?.load) void document.fonts.load(`600 16px ${FONT}`);
   }
 
   resize(container) {
@@ -97,6 +106,8 @@ export class Renderer {
       }
     }
 
+    this.drawStreetSigns(map);
+
     shapes.setStroke(COLORS.fence);
     shapes.strokeRect(2, 2, map.worldW - 4, map.worldH - 4, 4);
 
@@ -109,6 +120,7 @@ export class Renderer {
       shapes.setFill(COLORS.rubbleMark);
       shapes.fillRect(building.x + 8, building.y + 10, building.w * 0.35, 6);
       shapes.fillRect(building.x + building.w * 0.4, building.y + building.h * 0.45, building.w * 0.28, 6);
+      this.drawLabel(building.label ? "ویرانه" : "", building.x + building.w / 2, building.y + building.h / 2, building.w - 16, COLORS.inkDim, 15);
     }
 
     for (let i = 0; i < buildings.length; i++) {
@@ -132,6 +144,7 @@ export class Renderer {
       }
       shapes.setStroke("#121418");
       shapes.strokeRect(building.x, building.y, building.w, building.h, 2);
+      this.drawLabel(building.label, building.x + building.w / 2, building.y + building.h / 2, building.w - 12, COLORS.ink, 18);
       if (ratio < 0.999) {
         const barW = building.w;
         const barH = 5;
@@ -142,6 +155,10 @@ export class Renderer {
         shapes.setFill(COLORS.barFill);
         shapes.fillRect(barX, barY, Math.max(0, barW * ratio), barH);
       }
+    }
+
+    if (map.plazaName) {
+      this.drawPlaque(map.plazaName, map.spawn.x, map.spawn.y, 220);
     }
 
     const resources = world.resources;
@@ -196,5 +213,84 @@ export class Renderer {
     }
 
     shapes.end();
+  }
+
+  drawStreetSigns(map) {
+    const stride = map.stride;
+    for (let i = 0; i < map.roads.length; i++) {
+      const road = map.roads[i];
+      if (!road.name) continue;
+      if (road.axis === "h") {
+        const y = road.y + road.h / 2;
+        for (let col = 0; col < map.cols; col++) {
+          const x = map.street + col * stride + map.block / 2;
+          this.drawPlaque(road.name, x, y, Math.min(168, map.block - 24));
+        }
+      } else {
+        const x = road.x + road.w / 2;
+        for (let row = 0; row < map.rows; row++) {
+          const y = map.street + row * stride + map.block / 2;
+          this.drawPlaque(road.name, x, y, map.street - 14);
+        }
+      }
+    }
+  }
+
+  drawPlaque(text, x, y, maxW) {
+    if (!text) return;
+    const ctx = this.ctx;
+    ctx.lang = "fa";
+    ctx.direction = "rtl";
+    const size = this.fitSize(text, 13, maxW - 14, 9);
+    ctx.font = `600 ${size}px ${FONT}`;
+    ctx.direction = "rtl";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const width = Math.min(maxW, ctx.measureText(text).width + 14);
+    const height = size + 8;
+    ctx.fillStyle = COLORS.plaque;
+    ctx.globalAlpha = 0.92;
+    ctx.beginPath();
+    ctx.rect(x - width / 2, y - height / 2, width, height);
+    ctx.fill();
+    ctx.strokeStyle = COLORS.plaqueEdge;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = COLORS.ink;
+    ctx.fillText(text, x, y + 0.5);
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  drawLabel(text, x, y, maxW, color, preferred) {
+    if (!text) return;
+    const ctx = this.ctx;
+    ctx.lang = "fa";
+    ctx.direction = "rtl";
+    const size = this.fitSize(text, preferred, maxW, 11);
+    ctx.font = `700 ${size}px ${FONT}`;
+    ctx.direction = "rtl";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(18,20,24,0.72)";
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+  }
+
+  fitSize(text, preferred, maxW, min) {
+    const ctx = this.ctx;
+    ctx.lang = "fa";
+    ctx.direction = "rtl";
+    let size = preferred;
+    ctx.font = `600 ${size}px ${FONT}`;
+    while (size > min && ctx.measureText(text).width > maxW) {
+      size -= 1;
+      ctx.font = `600 ${size}px ${FONT}`;
+    }
+    return size;
   }
 }

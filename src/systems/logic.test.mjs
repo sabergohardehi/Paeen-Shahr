@@ -17,6 +17,8 @@ import { World } from "../world/World.js";
 import { Camera } from "../world/Camera.js";
 import { gameConfig } from "../config/gameConfig.js";
 import { getWeapon } from "../config/weaponConfig.js";
+import { resolveLoadout, tryBuy } from "../config/upgradeConfig.js";
+import { parseProgress, serializeProgress } from "../progress/cookieProgress.js";
 
 test("movement axes: A left, D right, W up, S down", () => {
   const down = (code) => (held) => held === code;
@@ -157,4 +159,54 @@ test("camera converts world and screen without drift", () => {
   const world = camera.screenToWorld(screen.x, screen.y);
   assert.ok(Math.abs(world.x - 200) < 1e-6);
   assert.ok(Math.abs(world.y - 140) < 1e-6);
+});
+
+test("upgrades change fire rate, size, and pellet count", () => {
+  const base = getWeapon("pistol");
+  const out = {};
+  resolveLoadout(base, { scrap: 0, rapid: 0, caliber: 0, scatter: 0 }, out);
+  assert.equal(out.pellets, 1);
+  assert.equal(out.cooldown, base.cooldown);
+  resolveLoadout(base, { scrap: 0, rapid: 4, caliber: 2, scatter: 1 }, out);
+  assert.ok(out.cooldown < base.cooldown);
+  assert.ok(out.radius > base.radius);
+  assert.ok(out.damage > base.damage);
+  assert.equal(out.pellets, 3);
+
+  const world = new World(gameConfig);
+  world.player.cooldown = 0;
+  updateCombat(0.016, world.player, world, true, out);
+  assert.equal(world.activeProjectileCount(), 3);
+});
+
+test("buying an upgrade spends scrap and refuses a poor or finished rank", () => {
+  const progress = { scrap: 6, rapid: 0, caliber: 0, scatter: 0 };
+  assert.equal(tryBuy(progress, "scatter"), false);
+  assert.equal(tryBuy(progress, "rapid"), true);
+  assert.equal(progress.rapid, 1);
+  assert.equal(progress.scrap, 0);
+  assert.equal(tryBuy(progress, "rapid"), false);
+  progress.scrap = 9999;
+  progress.rapid = 4;
+  assert.equal(tryBuy(progress, "rapid"), false);
+  assert.equal(progress.rapid, 4);
+});
+
+test("cookie progress ignores junk and keeps ranks", () => {
+  assert.deepEqual(parseProgress(""), { scrap: 0, rapid: 0, caliber: 0, scatter: 0 });
+  assert.deepEqual(parseProgress("%7B%7D"), { scrap: 0, rapid: 0, caliber: 0, scatter: 0 });
+  const raw = serializeProgress({ scrap: 18.9, rapid: 9, caliber: 2, scatter: -3 });
+  assert.deepEqual(parseProgress(raw), { scrap: 18, rapid: 4, caliber: 2, scatter: 0 });
+  assert.deepEqual(parseProgress("not-json"), { scrap: 0, rapid: 0, caliber: 0, scatter: 0 });
+});
+
+test("tehran streets and landmarks name the district", () => {
+  const map = createMap(gameConfig);
+  const streets = map.roads.map((road) => road.name);
+  assert.ok(streets.includes("خیابان انقلاب"));
+  assert.ok(streets.includes("ولیعصر"));
+  assert.equal(map.plazaName, "میدان آزادی");
+  const labels = map.buildings.map((building) => building.label);
+  assert.ok(labels.includes("برج آزادی"));
+  assert.ok(labels.includes("کاخ گلستان"));
 });

@@ -1,12 +1,22 @@
 // @ts-nocheck
+import { getBuildingType } from "../config/buildingConfig.js";
 
 const WAREHOUSE_SLOTS = new Set(["0,0", "6,0", "0,4", "6,4", "1,3", "5,1"]);
+
+const HORIZONTAL_STREETS = ["خیابان انقلاب", "خیابان آزادی", "بلوار کشاورز", "خیابان طالقانی", "خیابان جمهوری", "خیابان شوش"];
+const VERTICAL_STREETS = ["ولیعصر", "شریعتی", "کارگر", "حافظ", "سعدی", "فردوسی", "فاطمی", "ستارخان"];
 
 function typeFor(col, row, part) {
   const key = `${col},${row}`;
   if (part === 0 && WAREHOUSE_SLOTS.has(key)) return "warehouse";
   const kinds = ["shop", "tenement", "garage", "tenement", "shop", "garage"];
   return kinds[(col * 3 + row * 5 + part * 2) % kinds.length];
+}
+
+function facade(type, col, row, part) {
+  const def = getBuildingType(type);
+  const labels = def.labels && def.labels.length ? def.labels : [def.name];
+  return labels[(col * 5 + row * 3 + part * 7) % labels.length];
 }
 
 /**
@@ -35,6 +45,7 @@ export function createMap(config) {
       if (WAREHOUSE_SLOTS.has(`${col},${row}`)) {
         buildings.push({
           type: "warehouse",
+          label: facade("warehouse", col, row, 0),
           x: x0 + margin,
           y: y0 + margin,
           w: inner,
@@ -51,6 +62,7 @@ export function createMap(config) {
       const rightH = tall ? Math.floor(inner * 0.7) : inner - 6;
       buildings.push({
         type: typeFor(col, row, 0),
+        label: facade(typeFor(col, row, 0), col, row, 0),
         x: x0 + margin,
         y: y0 + margin,
         w: leftW,
@@ -58,6 +70,7 @@ export function createMap(config) {
       });
       buildings.push({
         type: typeFor(col, row, 1),
+        label: facade(typeFor(col, row, 1), col, row, 1),
         x: x0 + margin + leftW + gap,
         y: y0 + margin + (tall ? 10 : 0),
         w: rightW,
@@ -68,10 +81,10 @@ export function createMap(config) {
 
   const roads = [];
   for (let i = 0; i <= cols; i++) {
-    roads.push({ x: i * stride, y: 0, w: street, h: worldH });
+    roads.push({ x: i * stride, y: 0, w: street, h: worldH, axis: "v", name: VERTICAL_STREETS[i % VERTICAL_STREETS.length] });
   }
   for (let j = 0; j <= rows; j++) {
-    roads.push({ x: 0, y: j * stride, w: worldW, h: street });
+    roads.push({ x: 0, y: j * stride, w: worldW, h: street, axis: "h", name: HORIZONTAL_STREETS[j % HORIZONTAL_STREETS.length] });
   }
 
   const plazaCol = 3;
@@ -81,5 +94,17 @@ export function createMap(config) {
     y: street + plazaRow * stride + block / 2,
   };
 
-  return { worldW, worldH, street, block, stride, cols, rows, buildings, roads, spawn };
+  return {
+    worldW,
+    worldH,
+    street,
+    block,
+    stride,
+    cols,
+    rows,
+    buildings,
+    roads,
+    spawn,
+    plazaName: "میدان آزادی",
+  };
 }
